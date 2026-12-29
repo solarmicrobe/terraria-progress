@@ -1,0 +1,263 @@
+---
+version: 1.2.0
+purpose: Repository-local control-plane ownership map for portable SDLC skills.
+principle: Portable skills perform actions; this repository declares where authority lives.
+template_contract:
+  versioning: semver
+  field_presence_policy:
+    missing_field: >-
+      Field did not exist in the installed template contract or was not migrated into this repository
+      policy.
+    null_value: >-
+      Field exists in this template contract and is intentionally unset or not applicable for this repository.
+control_planes:
+  knowledge:
+    type: repository
+    owns:
+    - product requirements and versions
+    - durable product and domain decisions
+    - requirements and specifications
+    - bootstrap manifests
+    - context manifests
+    - durable standards and governance
+    - acceptance and outcome records
+    verify_before:
+    - treating intent as approved
+    - reconciling legacy intent
+    - declaring implementation readiness
+    - resolving a back-to-planning decision
+    - treating a decision, requirement, or manifest as approved
+    - resolving authority conflicts
+    - changing product or architecture scope
+    ref: documentation/
+  portfolio:
+    type: repository
+    owns:
+    - product features, project outcomes, milestones, and durable outcome hierarchy
+    - accountable outcome authority
+    - outcome acceptance records
+    - links from durable outcomes to delivery items
+    verify_before:
+    - selecting an outcome for portfolio coordination
+    - reporting milestone or outcome progress
+    - treating a parent or durable outcome as accepted or complete
+    ref: documentation/modernization.md
+    authority: Project owner. A proposed phase is not authorization to start work.
+  planning:
+    type: chat
+    owns:
+    - product tradeoff discussion
+    - explicit human decisions
+    - implementation handoff drafting
+    verify_before:
+    - treating a proposed decision as accepted
+    - changing accepted scope
+    - crossing a human gate
+    ref: Project owner decisions recorded in the applicable specification
+  coordination:
+    type: github-issues
+    owns:
+    - cross-session recommendations
+    - workboard state
+    - claims and continuity pointers
+    - persisted handoff references
+    - waiting and readiness triggers
+    verify_before:
+    - accepting a workboard item as current session input
+    - claiming or transferring coordinated work
+    - treating a waiting trigger as satisfied
+    - reporting coordination closure
+    ref: https://github.com/solarmicrobe/terraria-progress/issues
+    claim_policy: >-
+      Use a dedicated workboard issue linked to the delivery issue. Verify lead, run ID, dependencies,
+      trigger and claim before work. Keep private evidence local.
+  orchestration_evidence:
+    type: local-evidence
+    owns:
+    - intra-run checkpoint receipts
+    - logical run correlation
+    - deterministic stage transition evidence
+    - review and remediation attempt or budget counters
+    - checkpoint-to-handoff promotion signals
+    does_not_own:
+    - requirements
+    - delivery priority or assignment
+    - implementation truth
+    - acceptance
+    - release authority
+    - merge approval
+    verify_before:
+    - continuing a deterministic implementation, review, remediation, or re-review loop
+    - accepting a checkpoint as current
+    - rejecting stale review or remediation output
+    - deciding whether a full coordination handoff is required
+    ref: "~/Documents/session-scratchpad/terraria-progress/"
+  delivery:
+    type: github-issues
+    source_of_truth: github-issues
+    owns:
+    - assignment
+    - priority
+    - workflow status
+    - acceptance criteria
+    - delivery evidence
+    verify_before:
+    - declaring acceptance criteria satisfied
+    - moving ticket status
+    - creating or closing follow-up work
+    ref: https://github.com/solarmicrobe/terraria-progress/issues
+  source_review:
+    type: github
+    mode: local_main_comparison
+    review_cycle_sequence:
+    - local_main_comparison
+    merge_gate_profile: trunk-live
+    github_projection:
+      custom_property: merge-gate-profile
+      expected_value: trunk-live
+      applies_when: Verified GitHub owner.type is Organization
+      verification: >-
+        Require a readable property matching merge_gate_profile for Organization. For verified User, only
+        this projection is not_applicable. For unknown or unverifiable ownership, block. Never infer User
+        from a 404.
+      owner_type: User
+      observed_value: null
+      status: not_applicable
+    comparison:
+      base_ref: origin/master
+      head_ref: master
+      require_clean_worktree: true
+      require_base_ref_fetch: true
+      require_fast_forward: true
+      invalidate_on: Either revision changes. Fetch again before integration.
+    branching:
+      strategy: main_commits_only
+      integration_target: master
+    pull_request: null
+    publication:
+      mode: local_summary
+      summary_required: true
+    owns:
+    - local comparison revisions
+    - review disposition
+    - integration evidence
+    verify_before:
+    - selecting the local comparison
+    - claiming approval or successful verification
+    - integrating reviewed commits
+    repository: solarmicrobe/terraria-progress
+    approval_authority: operator
+    verification:
+    - git diff --check origin/master..master
+    - Verify applicable checks per AGENTS.md and the accepted scope.
+    - Record both SHAs and independent review results before integration.
+  repository_settings:
+    type: github
+    classification_policy: >-
+      Classify visible repository settings as supported, undefined, or unsupported by current package
+      references. Undefined settings record operator intent and risk notes but do not block onboarding
+      solely because package references do not document them.
+    github:
+      auto_close_linked_issues:
+        setting_name: Auto-close issues with merged linked pull requests
+        support: supported
+        observed: null
+        desired_when_delivery_closeout_separate: disabled
+        operator_decision: null
+        reason: >-
+          Explicit closeout follows verified integration. Avoid closing keywords in commits. Verify the
+          setting before relying on linked PRs.
+    undefined:
+    - Issues enabled for delivery and coordination
+    - Unprotected master allows unreviewed direct pushes. Enforce local review before integration.
+    - Auto-merge disabled. PR gates do not apply.
+    unsupported: []
+    verify_before:
+    - applying repository-host settings as SDLC policy
+    - relying on automatic issue closure
+    - declaring post-merge ticket closeout behavior
+  repository:
+    type: git
+    conventions:
+      commit_messages: conventional_commits
+      branch_names: master only under trunk-live
+      authority_order:
+      - repo-local policy
+      - company or package policy
+      - user default
+      ai_facing_docs_are_source: true
+      operator_divergence_requires_confirmation: true
+    owns:
+    - code
+    - tests
+    - executable configuration
+    - migrations
+    - repository-local docs
+    - AI-facing skills, prompts, evals, tool contracts, routing, memory behavior, and workflow policy
+    verify_before:
+    - claiming files changed
+    - claiming worktree cleanliness
+    - reporting commit identity
+authority_rules:
+- >-
+  Portfolio orchestration may derive a disposable delivery graph, but it does not own or reprioritize
+  milestones, epics, tickets, acceptance, code, release, or merge state.
+- >-
+  Completion of linked delivery items does not itself accept or close their parent Product Feature, Project
+  Outcome, milestone, or equivalent durable outcome.
+- >-
+  Planning must resolve current operating authority, requirement version, and material decisions from
+  the owning knowledge system.
+- Planning artifacts and coordination state do not approve product or domain intent.
+- A handoff transfers state but does not create authority.
+- >-
+  Choose one issue-layer source of truth for delivery scope and status unless this file explicitly splits
+  field ownership.
+- >-
+  Knowledge, coordination, delivery, source review, and repository state may live in different systems.
+- >-
+  Physical storage in Notion, GitHub, Linear, or a local file does not confer authority outside the concerns
+  assigned in this file.
+- >-
+  Coordination and workboard state are continuity aids; verify requirements, decisions, execution status,
+  review state, and implementation facts in their owning systems.
+- >-
+  Intra-run checkpoints are orchestration evidence only; checkpoint support does not create a second authoritative
+  run-state control plane.
+- >-
+  A runtime or agent change alone does not require a new Workboard item or full coordination handoff when
+  the authorized objective, deterministic scope, project, confidentiality boundary, run correlation, and
+  resumability contract remain intact.
+- >-
+  source_review.merge_gate_profile is authoritative agent-control policy; for Organization owners the
+  GitHub custom property merge-gate-profile is its externally enforced projection, not a second authority.
+- >-
+  Map pull_request plus pull_request_branch only to standard-pr, and local_main_comparison plus main_commits_only
+  only to trunk-live. The excluded profile requires a non-empty merge_gate_profile_reason.
+- >-
+  Stop onboarding, review routing, or merge-gate standardization when source-review mode, branching strategy,
+  merge-gate profile, exclusion reason, or applicable GitHub custom-property projection disagree.
+- >-
+  When source review is local_branch or local_main_comparison mode, review the configured local comparison
+  and return a review summary instead of attempting pull request publication.
+- Dynamic state must be verified in the owning control plane before consequential action.
+- >-
+  Repositories default to Conventional Commits and conventional branch names unless repo-local policy
+  declares a different scheme.
+- >-
+  AI-facing Markdown and YAML that define agent behavior, skills, prompts, evals, tool contracts, routing,
+  memory behavior, or workflow policy are workflow source, not docs-only material.
+- >-
+  If owner systems conflict, surface the conflict and prefer the current owning system over copied handoff
+  text.
+- Merge and post-merge ticket transitions require explicit repo policy or operator approval.
+- >-
+  Repository settings are projections of repository policy. Supported settings may be recommended when
+  aligned with agent-control policy; undefined settings are recorded with operator intent instead of blocking
+  solely for lack of package documentation.
+- >-
+  When delivery closeout is separate from code integration, GitHub auto-close linked issues should be
+  disabled so issue closure waits for explicit closeout evidence.
+- >-
+  Do not embed secrets, credentials, private keys, or unnecessary confidential data in handoffs, tickets,
+  PR comments, or skill outputs.

@@ -1,0 +1,39 @@
+---
+version: 1.0.0
+purpose: Repository adoption profile for provider-neutral planning and intent reconciliation.
+identity:
+  scope: repository
+  owner: solarmicrobe
+  authority_status: proposed
+  coordination_standard: agent-control/control-planes.yaml v1.2.0
+knowledge:
+  adapter: repository
+  bootstrap_manifest: agent-control/bootstrap-context.yaml
+  context_manifest: documentation/modernization.md
+  operating_authority: AGENTS.md
+  requirements:
+  - documentation/modernization.md
+  - documentation/phase-0.md
+  decisions: documentation/modernization.md
+  verify_authority_status: true
+planning:
+  runtime: Codex
+  reconciliation_policy: sdlc-plan-reconcile
+  decomposition_route: sdlc-plan-decompose
+  reconciliation_route: sdlc-plan-reconcile
+  implementation_readiness_gate: Verify owner-approved scope, acceptance cases and prerequisites before
+    dispatch.
+  escalation_destination: project owner via /sdlc:plan
+budgets:
+  planning_attempts: 1
+  decomposition_depth: 2
+  component_count: 8
+  elapsed_runtime: 30m
+  cost_or_tokens: 30000 tokens
+boundaries:
+  confidentiality: Public project material only in review artifacts. Use synthetic checklist data.
+  excluded_context:
+  - credentials
+  - real browser profiles
+  - unrelated repositories
+  permission_scope: []

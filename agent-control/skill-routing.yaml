@@ -1,0 +1,88 @@
+---
+version: 1.0.0
+purpose: Repository-local handoff from /sdlc:* commands to portable SDLC skills and repo-specific routing.
+namespace: "/sdlc:*"
+entrypoints:
+  "/sdlc:compose-goal":
+    skill: sdlc-compose-goal
+    mode: cumulative
+  "/sdlc:portfolio-governor":
+    skill: sdlc-portfolio-governor
+    mode: cumulative
+  "/sdlc:deliver":
+    skill: sdlc-deliver
+    mode: cumulative
+  "/sdlc:onboard-repository":
+    skill: sdlc-onboard-repository
+    mode: cumulative
+  "/sdlc:standardize-merge-gates":
+    skill: sdlc-standardize-merge-gates
+    mode: cumulative
+  "/sdlc:plan-handoff":
+    skill: sdlc-plan-handoff
+    mode: cumulative
+  "/sdlc:implement":
+    skill: sdlc-implement
+    mode: cumulative
+  "/sdlc:receive-handoff":
+    skill: sdlc-receive-handoff
+    mode: cumulative
+  "/sdlc:workboard-router":
+    skill: sdlc-workboard-router
+    mode: cumulative
+  "/sdlc:loop-governor":
+    skill: sdlc-loop-governor
+    mode: cumulative
+  "/sdlc:plan":
+    skill: sdlc-plan-orchestrator
+    mode: cumulative
+  "/sdlc:plan-decompose":
+    skill: sdlc-plan-decompose
+    mode: cumulative
+  "/sdlc:plan-reconcile":
+    skill: sdlc-plan-reconcile
+    mode: cumulative
+  "/sdlc:review":
+    skill: sdlc-review-orchestrator
+    mode: cumulative
+  "/sdlc:review-dispatch":
+    skill: sdlc-review-dispatch
+    mode: cumulative
+  "/sdlc:review-acceptance":
+    skill: sdlc-review-acceptance
+    mode: cumulative
+  "/sdlc:review-security":
+    skill: sdlc-review-security
+    mode: cumulative
+  "/sdlc:review-synthesize":
+    skill: sdlc-review-synthesize
+    mode: cumulative
+  "/sdlc:respond-to-review":
+    skill: sdlc-respond-to-review
+    mode: cumulative
+  "/sdlc:merge-pr":
+    skill: sdlc-merge-pr
+    mode: cumulative
+  "/sdlc:closeout-delivery":
+    skill: sdlc-closeout-delivery
+    mode: cumulative
+route_modes:
+  cumulative: Run the package skill and then apply repository guidance as an additional layer.
+  replace: Use the repository-declared skill or guidance instead of the package default for that route.
+  fallback: Use repository guidance only when the preferred package skill is unavailable.
+layer_order:
+- repository_invariants
+- accepted_specs
+- platform_runtime
+- framework_library
+- surface_route
+- language
+- additive_risk
+- generic_review
+required_skill_policy: >-
+  Require the selected entrypoint and its mandatory stage skills. Stop on missing capabilities. For GitHub
+  onboarding and gate audits require the version supporting verified personal owners (ai-sdlc PR 20 or
+  equivalent).
+fallback_policy: >-
+  Use review-routing.yaml fallback focus for unavailable optional language or framework skills. Record
+  the fallback.

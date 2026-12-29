@@ -1,0 +1,109 @@
+---
+version: 1.0.0
+purpose: Lifecycle states for autonomous SDLC planning, review, and response cycles.
+states:
+  planning:
+    description: Chat, issue, or spec discussion is shaping scope, acceptance criteria, and human decisions.
+  ready_for_agent_handoff:
+    description: Accepted planning state is summarized into a bounded implementation handoff.
+  intake:
+    description: A handoff, ticket, PR, or request exists but has not been verified.
+  handoff_received:
+    description: The handoff was parsed and dynamic references were checked.
+  needs_planning:
+    description: The authorized objective needs proportional planning or intent reconciliation.
+  planning_running:
+    description: Planning, decomposition, or cross-component reconciliation is in progress.
+  blocked_on_planning_decision:
+    description: A product or material domain decision prevents implementation readiness.
+  implementation_ready:
+    description: Approved intent, bounded scope, observable verification, and required gates are present.
+  implementation_running:
+    description: A bounded implementation cycle is in progress.
+  implementation_integrating:
+    description: >-
+      Conjoined implementation units are being reconciled into one review candidate inside the same delivery
+      run.
+  intra_run_checkpoint_recorded:
+    description: >-
+      A deterministic stage receipt has been produced inside one authorized run; owner systems remain
+      authoritative.
+  needs_review:
+    description: The change needs one or more review passes.
+  review_running:
+    description: One or more review passes are in progress.
+  needs_fix:
+    description: Blocking review findings require implementation changes.
+  needs_response:
+    description: Feedback appears addressed and needs evidence-backed replies or thread disposition.
+  blocked_on_human:
+    description: A product, architecture, security, release, or authority decision is required.
+  review_complete:
+    description: Local review recorded against both SHAs with findings resolved.
+  source_review_ready:
+    description: Local verification passed and both revisions are current.
+  ready_to_merge:
+    description: Operator approved fast-forward integration of the reviewed revision.
+  merged:
+    description: The remote master SHA matches the approved local revision.
+  ticket_updated:
+    description: The linked delivery ticket reflects configured post-merge status and evidence.
+  completed:
+    description: The lifecycle objective is done and evidence is recorded.
+sdlc_run_policy:
+  intra_run_checkpoints_enabled: true
+  run_identity: >-
+    A logical correlation across issue or scope source, branch or PR, immutable revisions, review publications,
+    verification evidence, and handoff refs.
+  checkpoint_storage: local-evidence
+  allowed_deterministic_transitions:
+  - ready_for_agent_handoff -> implementation_running
+  - implementation_running -> implementation_integrating
+  - implementation_integrating -> intra_run_checkpoint_recorded
+  - implementation_running -> intra_run_checkpoint_recorded
+  - intra_run_checkpoint_recorded -> needs_review
+  - needs_review -> review_running
+  - review_running -> intra_run_checkpoint_recorded
+  - intra_run_checkpoint_recorded -> needs_fix
+  - needs_fix -> implementation_running
+  - intra_run_checkpoint_recorded -> review_complete
+  - review_complete -> source_review_ready
+  require_fresh_review_when:
+  - remediation changes the head revision
+  - branch synchronization rebases or merges the PR head onto the target base
+  - the checkpoint output revision differs from the reviewed revision
+  - source-review or repository state cannot verify the previous reviewed head
+  promotion_to_full_handoff:
+  - interrupted run cannot be reconstructed from checkpoints and owner systems
+  - decision or authority boundary is crossed
+  - back-to-planning transfer is needed
+  - Waiting or Blocked coordination is created
+  - project, scope, confidentiality, or independently resumable workstream changes
+  - operator engagement changes the continuation contract
+  - run attempt, change, cost, or time budget is exhausted
+  - durable closeout begins
+  run_budgets: agent-control/goal-profile.yaml#budgets
+  back_to_planning_destination: "/sdlc:plan with the project owner"
+  confidentiality: Use synthetic data and omit secrets and private details from receipts.
+loop_policy:
+  max_review_response_loops: 3
+  max_remediation_attempts_per_root_cause: 3
+  checkpoint_required_between_stages: true
+  stop_when:
+  - same blocking finding recurs after a fix attempt
+  - reviewer output conflicts with verified implementation evidence
+  - required control-plane state cannot be verified
+  - a human gate is reached
+  - next fix would expand approved scope or risk boundaries
+  - retry, change, cost, or time budget is exhausted
+human_gates:
+- constitution or operating-doctrine changes
+- major architecture decisions
+- public API contract changes
+- schema or migration changes
+- auth, permission, or tenancy changes
+- deployment-risky infrastructure changes
+- ambiguous product tradeoffs
+- operator approval before integrating local master
+- change to completion semantics or saved progress
+- release or deployment

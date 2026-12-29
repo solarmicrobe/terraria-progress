@@ -1,0 +1,71 @@
+---
+version: 1.0.0
+purpose: Repository-local pointers to bootstrap context for agentic SDLC work.
+principle: >-
+  Keep routing local, allow context to live in the owning system, and load the smallest context that lets
+  an agent act safely.
+required_entrypoints:
+- AGENTS.md
+- agent-control/skill-routing.yaml
+- agent-control/control-planes.yaml
+- agent-control/lifecycle.yaml
+context_locations:
+  bootstrap_manifest:
+    type: local
+    ref: AGENTS.md
+    authority: routing
+  context_manifest:
+    type: local
+    ref: documentation/modernization.md
+    authority: reference
+  workboard:
+    type: github-issues
+    ref: https://github.com/solarmicrobe/terraria-progress/issues
+    authority: coordination-only
+  current_run_checkpoint:
+    type: local-evidence
+    ref: "~/Documents/session-scratchpad/terraria-progress/"
+    authority: orchestration-evidence-only
+    lookup: Use only the named run ID and verified input revision.
+optional_entrypoints:
+- agent-control/goal-profile.yaml
+- agent-control/review-routing.yaml
+- agent-control/handoff-profile.yaml
+- agent-control/post-merge.yaml
+- README.md
+- accepted specs, ADRs, or issue templates referenced by the task
+- agent-control/planning-profile.yaml
+bootstrap_rules:
+- Load project-local routing before package skills.
+- Resolve external bootstrap and context refs from the declared owning system.
+- >-
+  When resuming an in-progress deterministic SDLC run, load the latest checkpoint evidence and verify
+  its immutable revisions before continuing.
+- Prefer repository-local policy over copied handoff text.
+- >-
+  When Notion or another knowledge system owns decisions, requirements, or manifests, fetch the referenced
+  pages instead of copying them into the repository.
+- Load only task-relevant specs, routes, and references.
+- >-
+  Verify branch, PR, issue, checks, configured comparison refs, and review state before claiming current
+  status.
+- >-
+  Treat workboard and coordination state as continuity pointers, not product, delivery, review, or implementation
+  authority.
+- >-
+  Treat intra-run checkpoints as orchestration receipts only; verify requirements, implementation, review,
+  acceptance, and release facts in their owner systems.
+- >-
+  Do not include secrets, credentials, private keys, internal-only identifiers, or unnecessary confidential
+  detail in handoffs.
+handoff_minimum:
+- goal
+- issue_or_source_of_scope
+- accepted_decisions
+- acceptance_criteria
+- out_of_scope
+- repository_context
+- verification_expectations
+- run_correlation_or_checkpoint_policy
+- risks
+- next_action

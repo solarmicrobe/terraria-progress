@@ -1,0 +1,42 @@
+---
+version: 1.0.0
+purpose: >-
+  Repository-local policy and defaults for compiling bounded /goal prompts; never live run state or authority.
+default_entrypoint: auto
+authority_refs:
+- agent-control/control-planes.yaml
+- documentation/modernization.md
+autonomy:
+  allowed_actions:
+  - inspect scope
+  - run local checks
+  allowed_mutations:
+  - authorized delivery scope only
+  prohibited_actions:
+  - unapproved publication, merge, deployment or settings changes
+budgets:
+  retries: 2
+  changes: one authorized delivery item
+  cost: 60000 tokens
+  elapsed_time: 90m
+  concurrency: 1
+capabilities:
+  fresh_agents: required
+  workspace_isolation: required
+  prefer_tool_native_worktrees: true
+  serialize_when_concurrent_isolation_unavailable: true
+human_gates:
+- agent-control/lifecycle.yaml#human_gates
+back_to_planning_destination: "/sdlc:plan with the project owner"
+completion_evidence_defaults:
+- input and output revisions
+- test results
+- review disposition
+- remaining risks
+stop_or_promotion_conditions:
+- agent-control/lifecycle.yaml#sdlc_run_policy
+invariants:
+- This profile supplies defaults and policy inputs only.
+- It is not a run-state store, queue, journal, checkpoint, handoff, workboard, or authority record.
+- >-
+  Generated prompts must bind to current authoritative references and revisions before they are runnable.

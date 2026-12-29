@@ -1,0 +1,186 @@
+---
+version: 1.0.0
+purpose: Route SDLC review passes from changed files, language, runtime, and risk triggers.
+orchestrator:
+  command: "/sdlc:review"
+  skill: sdlc-review-orchestrator
+default_passes:
+- acceptance_criteria
+- correctness
+- tests
+default_skills:
+- skill: sdlc-review-acceptance
+  mode: cumulative
+language_routes:
+  javascript:
+    globs:
+    - "**/*.js"
+    - "**/*.ts"
+    - "**/*.vue"
+    preferred_skills: []
+    fallback_focus:
+    - Browser compatibility, asynchronous writes and error paths
+  yaml_config:
+    globs:
+    - "**/*.yaml"
+    - "**/*.yml"
+    - AGENTS.md
+    preferred_skills: []
+    fallback_focus:
+    - Check template versions, authority, paths and routing consistency
+surface_routes:
+  node_build:
+    globs:
+    - build/**
+    - config/**
+    - package.json
+    - yarn.lock
+    - docs/**
+    preferred_skills: []
+    fallback_focus:
+    - Check Node and Yarn compatibility and production asset URLs. Build in a disposable copy.
+  vue:
+    globs:
+    - src/**/*.vue
+    - src/*.vue
+    - src/main.js
+    preferred_skills: []
+    fallback_focus:
+    - Vue reactivity, Element UI events, responsive layout and accessible controls
+  progression:
+    globs:
+    - src/progression.json
+    - src/App.vue
+    preferred_skills: []
+    fallback_focus:
+    - Preserve case-sensitive keys, LocalForage saves, headings and totals. Verify changed game advice.
+  browser_tests:
+    globs:
+    - tests/**
+    - "**/playwright.config.*"
+    preferred_skills: []
+    fallback_focus:
+    - Use isolated synthetic saves, pinned browsers and reviewed images.
+  dependencies:
+    globs:
+    - "**/package.json"
+    - "**/yarn.lock"
+    - "**/package-lock.json"
+    add_passes:
+    - dependency
+    reference: skills/sdlc-review-dispatch/references/dependency-routing.md
+risk_triggers:
+  security:
+    paths:
+    - ".github/workflows/**"
+    - "**/package.json"
+    - "**/yarn.lock"
+    - "**/package-lock.json"
+    terms:
+    - auth
+    - token
+    - tenant
+    - permission
+    - secret
+    - presigned
+    - deletion
+    - oidc
+    - registry
+    - signing
+    - deploy
+    - localforage
+    - storage
+    add_passes:
+    - security
+    add_skills:
+    - skill: sdlc-review-security
+      mode: cumulative
+review_policy:
+  checkpoint_contract:
+    produce_after_review_cycle: true
+    immutable_revision_binding: Record cycle number, base and head SHA, local summary and reviewer lanes.
+    deterministic_findings: >-
+      Classify defects that can be fixed inside accepted scope separately from discussions, ambiguity,
+      or decision-boundary findings.
+    stale_revision_policy: >-
+      A changed head SHA invalidates unfinished review output and requires a fresh review checkpoint for
+      the new revision.
+    promotion_policy: >-
+      Decision-boundary findings, Waiting or Blocked coordination, interrupted runs, budget exhaustion,
+      and closeout require a full coordination handoff.
+  missing_preferred_skill: >-
+    Use the route fallback_focus as reviewer instructions and record the missing skill as a non-blocking
+    improvement.
+  route_composition: >-
+    Routes are additive. Load every matching specialized language, surface, and risk reference unless
+    a repository route explicitly declares replacement.
+  broad_fallback_precedence: >-
+    Broad fallback routes such as yaml_config and common-language-routing defer to narrower runtime, infrastructure,
+    contracts/data, dependency, tooling, or security routes when they cover the same finding.
+  deduplicate_by_root_cause: true
+  default_source_review_mode: local_main_comparison
+  review_cycle_profiles:
+    local_main_comparison: >-
+      Fetch origin/master and review its immutable range to local master. Record both SHAs and local checks.
+  review_cycle_sequence:
+  - local_main_comparison
+  local_source_review_modes:
+    local_main_comparison: origin/master to master
+  publish_review_summary: false
+  github_review_publication: null
+  review_status_first_line: >-
+    Every source-review body starts with STATUS: COMMENT, STATUS: REQUEST_CHANGES, or STATUS: APPROVE;
+    this records intended review posture, not necessarily the source-control transport event.
+  finding_categories:
+    blockers: >-
+      Security vulnerabilities, bugs, OWASP Top 10 violations, data loss risks, broken acceptance criteria,
+      broken public contracts, or other merge-unsafe issues.
+    must: Changes backed by direct repository, product, API, framework, or vendor documentation.
+    warnings: Best-practice, maintainability, lint, or quality issues that do not block by themselves.
+    discussions: >-
+      Questions, tradeoffs, unclear intent, non-projectable concerns, or design/product points needing
+      human conversation.
+  projection_policy: >-
+    Surface anything that cannot be projected from company, project, repository-local, source-review,
+    delivery, or code evidence; challenge ambiguity or divergence instead of encoding assumptions.
+  response_policy: Record findings and dispositions locally. Re-review changed commits.
+  transport_policy: Return the local summary to the operator.
+  actor_policy:
+    approval_authority: operator
+  avoid_standalone_pr_comments: true
+  default_review_lanes:
+  - acceptance
+  - correctness_quality
+  - tests_verification
+  - security_when_triggered
+  - language_runtime_when_triggered
+  - dependencies_when_triggered
+  - infrastructure_when_triggered
+  - contracts_data_when_triggered
+  review_execution:
+    isolation: mandatory
+    cycle_orchestrator_context: >-
+      Start every review cycle in a fresh context distinct from implementation. Supply only the immutable
+      comparison, bounded objective, review profile, authoritative pointers, budget, and prior checkpoint
+      or local-summary evidence; never carry the implementation transcript, scratch reasoning, or uncommitted
+      assumptions.
+    assignment: >-
+      Dispatch every selected independent lane to its own fresh reviewer subagent for each cycle and immutable
+      head SHA.
+    orchestrator_role: Coordinate and synthesize only; never perform a review lane.
+    checkpoint_output: Return a checkpoint with both SHAs, reviewer receipts and local verification.
+  fix_execution:
+    isolation: mandatory
+    assignment: >-
+      Use fresh fixer subagents isolated from reviewer contexts and from concurrent fixer filesystem ownership.
+    branch_sync_policy: Fetch origin/master. Stop on divergence. Repeat review if either revision changes.
+    commit_policy: >-
+      Create one atomic commit per independently reviewable thought/change; allow ordered commits per
+      finding and documented shared commits for inseparable fix groups.
+    checkpoint_input: >-
+      Consume only deterministic findings whose review checkpoint still matches the current starting revision.
+    checkpoint_output: >-
+      Return a remediation run_checkpoint with ordered commit SHAs, validation evidence, residual risk,
+      and new output revision.
+    next_cycle: Verify both revisions and dispatch fresh reviewers for the updated comparison.
+  require_human_gate_for_high_risk: true

@@ -1,0 +1,48 @@
+---
+version: 1.1.0
+purpose: Repository-local post-merge authority and evidence policy for /sdlc:merge-pr.
+template_contract:
+  versioning: semver
+  field_presence_policy:
+    missing_field: >-
+      Field did not exist in the installed template contract or was not migrated into this repository
+      policy.
+    null_value: >-
+      Field exists in this template contract and is intentionally unset or not applicable for this repository.
+merge_policy:
+  delegated_to_agent: false
+  require_green_checks: true
+  require_approval: true
+  approval_authority: operator
+  required_check_contexts: []
+  require_unresolved_threads_closed: null
+  method: null
+  auto_merge:
+    enable_on_pr_open: false
+    setup_delegated_to_agent: false
+    require_ready_for_review_pr: null
+  merge_wait:
+    enabled: false
+    max_observation_seconds: 0
+  integration: >-
+    Only fast-forward the reviewed master after local verification and operator approval. Verify the remote
+    SHA.
+ticket_policy:
+  update_after_merge: true
+  require_explicit_closeout_when_code_integration_separate: true
+  github_auto_close_linked_issues: disabled
+  github_auto_close_linked_issues_observed: null
+  target_status: closed
+  evidence_fields:
+  - issue
+  - base and integrated commit
+  - local checks
+  - review and operator disposition
+  - follow-up
+blocked_when:
+- Unverified or changed revisions
+- Missing local review, failed checks or unresolved findings
+- Missing operator approval
+- Unverified delivery issue or integration evidence at closeout
+auto_merge_blocked_when:
+- Always under trunk-live
