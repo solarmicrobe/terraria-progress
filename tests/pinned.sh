@@ -18,7 +18,7 @@ if [ "${1:-}" = "--update" ]; then
     ''|*[!a-z0-9-]*) echo "Invalid snapshot name" >&2; exit 1 ;;
   esac
   mode=rw
-  set -- visual.js --grep "historical $2\$" --update-snapshots=changed
+  set -- visual.js --grep "historical $2\$" --update-snapshots=all
 fi
 
 exec docker run --rm --init --platform linux/amd64 --network none --shm-size=1g \
