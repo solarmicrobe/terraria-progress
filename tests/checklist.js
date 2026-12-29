@@ -33,7 +33,15 @@ export async function settled (page) {
   await page.evaluate(async () => {
     await document.fonts.ready
     await Promise.all([...document.images].map(image => image.decode()))
-    await Promise.all(document.getAnimations().map(animation => animation.finished))
+    // Leaving a hovered switch can cancel one transition and start another.
+    // Wait for replacements as well. Image and font failures still propagate.
+    while (true) {
+      const active = document.getAnimations().filter(animation => animation.playState === 'running')
+      if (!active.length) break
+      await Promise.all(active.map(animation => animation.finished.catch(error => {
+        if (error.name !== 'AbortError') throw error
+      })))
+    }
   })
 }
 
@@ -69,4 +77,43 @@ export async function toggle (page, key) {
 export async function select (page, key, previous) {
   await toggle(page, key)
   await expectSelection(page, [...previous, key])
+}
+
+// The legacy header uses backface-visibility. Both faces have bounding
+// boxes throughout the transition, so visibility alone cannot tell them apart.
+export async function observeHeader (page) {
+  await page.addInitScript(() => {
+    const timeline = {}
+    window.headerTimeline = timeline
+    const observer = new MutationObserver(() => {
+      const card = document.querySelector('header .card')
+      if (!card) return
+      if (timeline.mounted === undefined) {
+        timeline.mounted = performance.now()
+        const title = card.querySelector('h1')
+        timeline.titleFirst = title.contains(document.elementFromPoint(innerWidth / 2, 50))
+      }
+      if (card.classList.contains('card--flipped')) {
+        timeline.flip = performance.now()
+        observer.disconnect()
+        card.addEventListener('transitionend', event => {
+          if (event.target === card && event.propertyName === 'transform') {
+            timeline.duration = event.elapsedTime
+            timeline.end = performance.now()
+          }
+        })
+      }
+    })
+    observer.observe(document, { childList: true, subtree: true, attributes: true })
+  })
+}
+
+export async function openJungle (page) {
+  const { rows, popover } = controls(page)
+  const item = inventory.find(item => item.key === 'jungle')
+  const button = rows.nth(item.position - 1).getByRole('button')
+  await button.evaluate(node => node.scrollIntoView({ block: 'center' }))
+  await button.click()
+  await expect(popover.getByRole('listitem')).toHaveText(item.tips)
+  await settled(page)
 }
