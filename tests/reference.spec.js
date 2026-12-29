@@ -5,7 +5,7 @@ import { controls, expectSelection, inventory, partial, progression, select, set
 
 async function capture (page, name) {
   await settled(page)
-  const png = await page.screenshot({ fullPage: true })
+  const png = await page.screenshot({ fullPage: true, animations: 'disabled' })
   await test.info().attach(name, { body: png, contentType: 'image/png' })
   return png
 }
