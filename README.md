@@ -2,6 +2,9 @@
 
 A Terraria progression checklist webapp
 
+See the [modernization plan](documentation/modernization.md) and
+[Phase 0 regression specification](documentation/phase-0.md) before changing the build or checklist.
+
 ## Build Setup
 
 ``` bash
