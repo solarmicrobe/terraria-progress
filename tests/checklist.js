@@ -8,13 +8,22 @@ export const partial = ['slimesandstones', 'Meteorite', 'fishforcreates']
 // native inputs, so click a visible label and inspect the underlying checked state.
 export function controls (page) {
   const main = page.getByRole('main')
+  const banner = page.getByRole('banner')
   return {
     rows: main.getByRole('listitem'),
+    labels: main.locator('b'),
+    descriptions: main.locator('small:visible'),
+    descriptionSwitch: banner.locator('label'),
+    descriptionInput: banner.locator('input'),
+    clear: banner.locator('.clearProgression img'),
+    ring: banner.locator('.el-progress-circle__path'),
+    success: banner.locator('.el-progress.is-success'),
+    popover: page.locator('.el-popover:visible'),
     checkboxes: main.locator('input[type=checkbox]'),
     selected: main.locator('label:has(input[type=checkbox]:checked) b'),
     headings: main.getByRole('heading', { level: 2 }),
     tips: main.getByRole('button'),
-    counter: page.getByRole('banner').locator('b'),
+    counter: banner.locator('b'),
     flipped: page.locator('header .card--flipped')
   }
 }
@@ -37,17 +46,27 @@ export async function progression (page) {
   return store.records.find(record => record.key === 'progression')?.value
 }
 
-export async function expectSelection (page, keys) {
+export function record (keys) {
+  return Object.fromEntries(inventory.map(({ key }) => [key, keys.includes(key)]))
+}
+
+export async function expectSelection (page, keys, saved = record(keys), total = keys.length) {
   const { counter, selected } = controls(page)
-  await expect(counter).toHaveText(keys.length + ' / 35')
+  await expect(counter).toHaveText(total + ' / 35')
   const labels = inventory.filter(item => keys.includes(item.key)).map(item => item.label)
-  await expect(selected).toHaveText(labels)
-  const saved = Object.fromEntries(inventory.map(({ key }) => [key, keys.includes(key)]))
+  await expect(selected).toHaveText(labels, { useInnerText: true })
   await expect.poll(() => progression(page)).toStrictEqual(saved)
 }
 
+export async function toggle (page, key) {
+  const item = inventory.find(item => item.kind === 'task' && item.key === key)
+  const label = controls(page).labels.nth(item.position - 1)
+  await expect(label).toHaveText(item.label, { useInnerText: true })
+  // Some labels contain a tip button. Click the start of the task text.
+  await label.click({ position: { x: 4, y: 5 } })
+}
+
 export async function select (page, key, previous) {
-  const item = inventory.find(item => item.key === key)
-  await page.getByText(item.label, { exact: true }).click()
+  await toggle(page, key)
   await expectSelection(page, [...previous, key])
 }
