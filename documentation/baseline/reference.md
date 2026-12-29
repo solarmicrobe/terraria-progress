@@ -5,6 +5,9 @@ proposed Phase 0 reference. In B01 and B10, the frozen rebuild matched its
 rendered checklist, saved values and screenshots. This comparison covers two
 local artifacts. It makes no claim about a live deployment.
 
+For B01–B10, pinned screenshots, cross-browser smoke tests and CI, see
+the [full Phase 0 comparison](comparison.md).
+
 ## Reproduce the comparison
 
 Run from `tests/` with Node 26 and Yarn Classic 1.22.22. The test install uses

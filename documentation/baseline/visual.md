@@ -23,7 +23,7 @@ and pass absolute paths to the directories containing `index.html`.
 REFERENCE_DIR="$work/tracked/docs" CANDIDATE_DIR="$work/rebuilt/docs" sh pinned.sh screen.spec.js visual.js
 ```
 
-Omit both file names to include the other Chromium cases. Open
+Omit both file names for the [full pinned suite](comparison.md). Open
 `pinned/report/index.html` for the run report, timings, geometry and axe JSON.
 Check `pinned/results/` for failure traces and image differences. Save these
 directories before rerunning. The host command `npm test` exercises the
