@@ -5,24 +5,13 @@ A Terraria progression checklist webapp
 See the [modernization plan](documentation/modernization.md) and
 [Phase 0 regression specification](documentation/phase-0.md) before changing the build or checklist.
 
-## Build Setup
+## Check a clean build
 
-``` bash
-# install dependencies
-yarn
-
-# serve with hot reload at localhost:8080
-yarn dev
-
-# build for production with minification
-yarn build
-
-# build for production and view the bundle analyzer report
-yarn build --report
-```
-
-For detailed explanation on how things work, checkout the [guide](http://vuejs-templates.github.io/webpack/) and [docs for vue-loader](http://vuejs.github.io/vue-loader).
-
+Use Node 26.13.1 and Yarn Classic 1.22.22 on a disposable host without
+credentials. Follow the [clean checkout instructions](documentation/baseline/comparison.md#run-from-a-clean-checkout)
+to install, lint, smoke test the dev server and compare production output
+with the historical site. Running `yarn build` directly rewrites tracked
+files in `docs/`.
 
 ## TODO (All contributions are welcome)
 

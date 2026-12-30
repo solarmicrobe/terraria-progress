@@ -1,4 +1,4 @@
-name: Phase 0 comparison
+name: Compare candidate with Phase 0
 
 on:
   push:
@@ -22,14 +22,14 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 26.13.1
+          node-version-file: .nvmrc
           package-manager-cache: false
       - name: Install the isolated test dependencies and Yarn Classic
         run: |
           npm ci --ignore-scripts
           npm install --prefix "$RUNNER_TEMP/classic" --ignore-scripts yarn@1.22.22
           echo "$RUNNER_TEMP/classic/node_modules/.bin" >> "$GITHUB_PATH"
-      - name: Compare tracked site and disposable build
+      - name: Lint, smoke test and compare committed production build
         run: sh compare.sh
       - name: Retain failure screenshots, differences, traces and HTML report
         if: failure()

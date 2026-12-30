@@ -58,8 +58,10 @@
     "webpack-hot-middleware": "^2.18.0",
     "webpack-merge": "^4.1.0"
   },
+  "packageManager": "yarn@1.22.22",
   "engines": {
-    "node": ">= 4.0.0",
+    "node": "26.13.1",
+    "yarn": "1.22.22",
     "npm": ">= 3.0.0"
   },
   "browserslist": [

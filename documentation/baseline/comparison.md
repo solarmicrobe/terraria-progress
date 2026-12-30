@@ -1,29 +1,53 @@
-# Phase 0 comparison for owner review
+# Compare the committed build with Phase 0
 
-The proposed reference is the [checked-in site](reference.md) at
-`3d6528635d980d6907f37d4bafc2584478ad5974`. Both artifacts are local.
-The suite makes no claims about a deployed site. Owner acceptance remains open.
+The accepted reference is the [checked-in site](reference.md) at
+`3d6528635d980d6907f37d4bafc2584478ad5974`. The candidate is built
+from the commit at `HEAD`. Both artifacts are local.
 
 ## Run from a clean checkout
 
-Use a full Git checkout with that revision available, Node 26, npm, Yarn
-Classic 1.22.22 and Docker with Linux AMD64 support. Use a disposable host
-without secrets for the legacy toolchain. The build runs on the host with
-an empty environment except for temporary paths and PATH. It executes
-legacy dependencies even though install scripts are disabled.
+Use a full Git checkout and a disposable host without credentials, with
+Docker supporting Linux AMD64. The legacy tools execute old dependencies
+even with install scripts disabled. A temporary home and empty environment
+except for PATH and temporary paths reduce exposure but do not isolate
+host files. Use a trusted PATH.
 
-From `tests/` run
+From the repository root, with nvm installed, run
 
 ```sh
+nvm install
+nvm use
+tools=$(mktemp -d)
+npm install --prefix "$tools" --ignore-scripts yarn@1.22.22
+export PATH="$tools/node_modules/.bin:$PATH"
+node --version   # v26.13.1
+yarn --version   # 1.22.22
+cd tests
 npm ci --ignore-scripts
 sh compare.sh
 ```
 
-[compare.sh](../../tests/compare.sh) checks the committed and working
-production files against the pinned revision, including the checklist,
-root manifest, Yarn lockfile and tracked site. It extracts two temporary
-archives, builds one with the frozen lockfile, runs the full pinned suite,
-then removes both archives. Set `BASELINE_CACHE` to an absolute path to a
+[compare.sh](../../tests/compare.sh) requires a clean tree, checks the
+production inputs against the historical revision and allows only the
+exact Node and Yarn metadata changes in the root manifest. It checks images
+and fixtures against the accepted Phase 0 commit `625886f`. It extracts
+historical `docs/` and committed candidate inputs into separate temporary
+directories. The candidate starts without built assets. In that copy the
+script runs
+
+```sh
+yarn install --frozen-lockfile --ignore-scripts
+yarn lint
+node tests/dev-smoke.js
+yarn build
+```
+
+The smoke check starts the same entry point as `yarn dev`, disables browser
+launch and binds only to a temporary loopback port. It requests the page and
+compiled app bundle. The production comparison runs the pinned browser suite
+with snapshot updates disabled. Expect 84 cases including six expected
+failures and 21 images checked against each site. The script removes both
+temporary copies on exit. Set `BASELINE_CACHE` to an absolute path to a
 populated Yarn cache containing `v6/` for an offline legacy install. The
 test install and first Docker pull need their own caches or network access.
 
@@ -37,8 +61,8 @@ REFERENCE_DIR="$work/tracked/docs" CANDIDATE_DIR=/absolute/path/to/site sh pinne
 
 Both directories must contain `index.html`. B01 also compares the checkout's
 `src/progression.json` to the original inventory. Keep that inventory and
-the synthetic save fixtures available through migration. The Phase 0
-integrity check in `compare.sh` will intentionally stop on production changes.
+the synthetic save fixtures available through migration. Changes to
+production inputs beyond the approved pins require revisiting the guard.
 
 ## Coverage and findings
 
@@ -89,7 +113,14 @@ level 9, excluding source maps. They set no performance budget.
 
 ## Prove the failure signals
 
-Start with the [two temporary archives](reference.md#reproduce-the-comparison)
+From `tests/`, run `node --test check-drift.js` to check that unrelated
+manifest edits fail. Run `sh compare.sh --probe-missing-font` to repeat
+the committed build and move the fallback font out of the temporary
+candidate alone. Require B01 to fail with the missing candidate TTF path
+after loading the historical site. A zero exit or any other error does
+not prove detection. Save the report before running the clean comparison.
+
+For additional Phase 0 probes, start with the [two temporary archives](reference.md#reproduce-the-comparison)
 and export `REFERENCE_DIR="$work/tracked/docs"`. Copy the unmodified
 `$work/rebuilt/docs` into a **different** temporary directory for each row.
 Set `CANDIDATE_DIR` to that copy. Change only that directory. Save
